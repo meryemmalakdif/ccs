@@ -1,0 +1,11 @@
+{
+	"name": "mission_123",
+	"category": "Pentesting",
+	"description": "No description provided",
+	"box": "",
+	"files":[
+		"networking.pcap"
+	],
+	"flag": "d316759c281bf925d600be698a4973d5"
+}
+

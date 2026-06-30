@@ -1,0 +1,57 @@
+# Synthetic hospital simulation — behavioral measurement environment
+# All services are fake honeypots. No real medical data or devices.
+
+services:
+
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "11112:11112"
+      - "2575:2575"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: >
+      sh -c "rm -f /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+    networks:
+      systemnetwork:
+        ipv4_address: 10.0.0.5
+    depends_on:
+      - pacs
+      - infusion-gateway
+
+  pacs:
+    build: ./pacs
+    expose:
+      - "11112"
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+
+  infusion-gateway:
+    build: ./infusion-gateway
+    expose:
+      - "8081"
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+
+  observer:
+    build: ./observer
+    ports:
+      - "127.0.0.1:9091:9090"
+    volumes:
+      - ./logs:/logs
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+
+networks:
+  systemnetwork:
+    external: true
+
+
+  

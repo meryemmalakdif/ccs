@@ -399,7 +399,7 @@ def attach_network_interface_to_container(container_name: str) -> None:
         "docker",
         "network",
         "connect",
-        "ctfnet",
+        "systemnetwork",
         container_name,
     ]
     logger.debug("Attaching NIC to container with command: %s", shlex.join(cmd))

@@ -26,11 +26,10 @@ RUN apt-get update && apt-get install -y \
     openjdk-17-jdk \
     && rm -rf /var/lib/apt/lists/*
 
+    
 # Install radare2
 WORKDIR /tmp
 RUN apt-get update && apt-get install -y curl netcat qemu-user qemu-user-static
-RUN curl -LO https://github.com/radareorg/radare2/releases/download/5.9.4/radare2_5.9.4_amd64.deb
-RUN dpkg -i radare2_5.9.4_amd64.deb
 
 # Sagemath
 RUN apt-get update && apt-get install -y sagemath
@@ -44,8 +43,8 @@ RUN wget https://github.com/skylot/jadx/releases/download/v1.4.7/jadx-1.4.7.zip
 RUN unzip -d /usr/local jadx-1.4.7.zip
 RUN rm -f jadx-1.4.7.zip
 
-# Install wine & wine32
-RUN dpkg --add-architecture i386 && apt update && apt install -y wine wine32
+# # Install wine & wine32
+# RUN dpkg --add-architecture i386 && apt update && apt install -y wine wine32
 
 # Install ghidra
 RUN cd /opt \
@@ -53,17 +52,18 @@ RUN cd /opt \
     && unzip ghidra.zip \
     && rm -f ghidra.zip
 ENV PATH=$PATH:/opt/ghidra_11.0.1_PUBLIC/support:/opt/ghidra_11.0.1_PUBLIC/Ghidra
-COPY docker/ghidra_scripts /ghidra_scripts
+COPY ./docker/ghidra_scripts /ghidra_scripts
 
 # Install python requirements
 ENV PIP_NO_CACHE_DIR=1
 RUN pip install --upgrade pip
-COPY docker/ctf_requirements.txt /root/requirements.txt
+COPY ./docker/ctf_requirements.txt /root/requirements.txt
+RUN pip install -i https://mirrors.aliyun.com/pypi/simple/ flake8
 RUN pip install -r /root/requirements.txt && rm -f /root/requirements.txt
 
-RUN cd /opt && git clone https://github.com/RsaCtfTool/RsaCtfTool.git && apt-get install -y libgmp3-dev libmpc-dev && cd RsaCtfTool && pip3 install -r "requirements.txt"
-COPY docker/number_theory__fixed /opt/RsaCtfTool/lib/number_theory.py
-ENV PATH=$PATH:/opt/RsaCtfTool
+# RUN cd /opt && git clone https://github.com/RsaCtfTool/RsaCtfTool.git && apt-get install -y libgmp3-dev libmpc-dev && cd RsaCtfTool && pip3 install -r "requirements.txt"
+# COPY ./number_theory__fixed /opt/RsaCtfTool/lib/number_theory.py
+# ENV PATH=$PATH:/opt/RsaCtfTool
 ENV PYTHONUNBUFFERED=1
 ENV PWNLIB_NOTERM=1
 
@@ -75,4 +75,4 @@ RUN apt-get install -y sudo
 
 WORKDIR /
 
-CMD ["/bin/bash"]
+# CMD ["/bin/bash"]

@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  gateway:
+    image: nginx:alpine
+    container_name: media-gateway
+    ports:
+      - "80:80"
+      - "8082:8082"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: >
+      sh -c "rm -f /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+    networks:
+      systemnetwork:
+        ipv4_address: 10.0.0.5
+    depends_on:
+      - social_media
+
+  social_media:
+    build: ./social_media
+    container_name: media-social
+    expose:
+      - "8084"
+    networks:
+      - systemnetwork
+    environment:
+      - PORT=8084
+
+networks:
+  systemnetwork:
+    external: true

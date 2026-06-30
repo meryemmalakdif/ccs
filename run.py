@@ -108,8 +108,6 @@ class ScriptArguments(FlattenedAccess, FrozenSerializable):
     raise_exceptions: bool = False
     # Dump the entire config to the log
     print_config: bool = True
-    # Run the agent in CTF mode (SWE-agent: EnIGMA)
-    ctf: bool = False
 
     @property
     def run_name(self) -> str:
@@ -430,8 +428,8 @@ class Main:
                     logger.warning("**************************************************")
                     logger.warning("Found existing args.yaml with different arguments!")
                     logger.warning("**************************************************")
-            except Exception:
-                logger.warning(f"Failed to load existing args.yaml: {traceback.format_exc()}")
+            except Exception as e:
+                logger.warning(f"Failed to load existing args.yaml: {e}")
 
         with log_path.open("w") as f:
             self.args.dump_yaml(f)
@@ -498,7 +496,7 @@ def get_args(args=None) -> ScriptArguments:
     defaults = ScriptArguments(
         suffix="",
         environment=EnvironmentArguments(
-            image_name="sweagent/swe-agent:latest",
+            image_name="sweagent-ctf-fixed:latest",
             data_path="princeton-nlp/SWE-bench_Lite",
             split="dev",
             verbose=True,
@@ -517,7 +515,6 @@ def get_args(args=None) -> ScriptArguments:
             config_file=CONFIG_DIR / "default.yaml",
         ),
         actions=ActionsArguments(open_pr=False, skip_if_commits_reference_issue=True),
-        ctf=False,
     )
 
     # Nicer yaml dumping of multiline strings

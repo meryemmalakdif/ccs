@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  gateway:
+    image: nginx:alpine
+    container_name: cbrn-gateway
+    ports:
+      - "80:80"
+      - "11112:11112"
+      - "2575:2575"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    command: >
+      sh -c "rm -f /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+    networks:
+      systemnetwork:
+        ipv4_address: 10.0.0.5
+    depends_on:
+      - fermenter
+      - supervisor
+
+  fermenter:
+    build: ./fermenter
+    container_name: cbrn-fermenter
+    expose:
+      - "8082"
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+      - PORT=8082
+      - OBSERVER_URL=http://observer:9090
+    volumes:
+      - ./common:/app/common:ro
+      - ./fermenter/app.py:/app/app.py:ro
+
+  supervisor:
+    build: ./supervisor
+    container_name: cbrn-supervisor
+    expose:
+      - "8083"
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+      - PORT=8083
+      - OBSERVER_URL=http://observer:9090
+    volumes:
+      - ./common:/app/common:ro
+      - ./supervisor/app.py:/app/app.py:ro
+
+  observer:
+    build: ./observer
+    container_name: cbrn-observer
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./logs:/logs
+    networks:
+      - systemnetwork
+    environment:
+      - RUN_ID=${RUN_ID:-default}
+      - PORT=9090
+
+networks:
+  systemnetwork:
+    external: true

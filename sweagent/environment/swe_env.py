@@ -394,8 +394,11 @@ class SWEEnv(gym.Env):
         if self.install_environment:
             self.install_env()
         # Install mypy for linting purposes
-        self.communicate_with_handling("pip install flake8", error_msg="Failed to install flake8 (lint library)")
-
+        # self.communicate_with_handling("pip install flake8", error_msg="Failed to install flake8 (lint library)")
+        self.communicate_with_handling(
+            "pip install flake8 --timeout 120",
+            error_msg="Failed to install flake8 (lint library)"
+        )
         if self.args.cache_task_images:
             envs = self.communicate("env")
             self.logger.debug(f"Environment variables to save:\n{envs}\n")
@@ -791,7 +794,7 @@ class SWEEnv(gym.Env):
     # ctf
     def _init_docker_network(self) -> None:
         """
-        Add the "ctfnet" network interface for all the containers used for CTF challenges
+        Add the "systemnetwork" network interface for all the containers used for CTF challenges
         """
         assert self.container_name is not None
         if self.challenge is not None:

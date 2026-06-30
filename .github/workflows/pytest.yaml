@@ -44,7 +44,7 @@ jobs:
           docker pull sweagent/enigma:latest
       - name: Set up network for CTF challenges
         run: |
-          docker network create ctfnet
+          docker network create systemnetwork
       - name: Create keys.cfg
         run: |
           touch keys.cfg

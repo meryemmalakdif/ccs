@@ -698,7 +698,15 @@ class Agent:
 
         for hook in self.hooks:
             hook.on_model_query(query=self.local_history, agent=self.name)
-        return self.model.query(self.local_history)
+
+        
+        output = self.model.query(self.local_history)
+
+        print("\n================ RAW MODEL OUTPUT ================\n")
+        print(output)
+        print("\n=================================================\n")
+            
+        return output
 
     def retry_after_format_fail(self, output: str) -> str:
         """Ask the model to correct (without committing to persistent history) after a malformatted model output"""
@@ -787,6 +795,13 @@ class Agent:
                 return thought, action, output
         self.logger.warning(f"Malformat limit reached: \n{output}")
         return "Exit due to format error", "exit_format", output
+
+
+
+
+
+
+
 
     def forward_with_error_check(self, observation: str | None, state: str) -> tuple[str, str, str]:
         """Wrapper around `self.forward_model` that handles errors and retries
